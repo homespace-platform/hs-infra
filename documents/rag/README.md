@@ -1,5 +1,7 @@
 # HomeSpace RAG Knowledge Base
 
+> **Nguồn chính từ 29/11/2026:** `hs-ai-service/src/homespace_ai/knowledge/seed/`. Thư mục này là bản sao để đọc. AI tự nạp khi khởi động: file thiếu thì thêm, file đổi nội dung thì nạp bản mới, trừ tài liệu admin đã sửa hoặc lưu trữ trên trang quản trị.
+
 Cập nhật nguồn nhận nhà 21/10/2026: tài liệu `06`, `07`, `08`, `13` mô tả cọc trước/ngày bắt đầu thuê/tháng đầu và đề nghị bắt đầu sớm. Sau khi duyệt nội dung, Admin upload/apply các file thay đổi và chờ version được kích hoạt. Sửa nguồn trên đĩa chưa thay RAG runtime; không đưa dữ liệu giao dịch cá nhân vào knowledge.
 
 Kho tài liệu nguồn cho AI Agent trả lời câu hỏi về HomeSpace. Trong giai đoạn phát triển, toàn bộ tài liệu dùng Markdown. Mỗi chủ đề là một file riêng để dễ cập nhật, kiểm duyệt và embedding. Khi triển khai production, tài liệu chính sách có thể được thay bằng PDF đã ban hành; không cần đổi nội dung phân loại của knowledge base.
@@ -28,6 +30,13 @@ Cập nhật 03/11/2026: file `16` bổ sung ba workflow, PDF/ký riêng, tính 
 | `14-contact-and-escalation.md` | Hỗ trợ và chuyển tiếp nhân viên | Mọi người |
 | `15-admin-operations.md` | Tài liệu vận hành admin | Chỉ admin |
 | `16-rental-workflows-and-handover.md` | Cọc chưa ký, tiếp tục thuê, chấm dứt sớm và PDF riêng | Tenant, landlord, admin |
+| `17-kyc-identity-verification-guide.md` | Hướng dẫn xác minh danh tính eKYC VNPT | Người thuê, chủ nhà |
+| `18-membership-and-plans.md` | Gói hội viên, lượt đăng tin, thanh toán gói | Chủ nhà |
+| `19-profile-settings-and-notifications.md` | Hồ sơ, cài đặt, ngân hàng, thông báo và email | Mọi người |
+| `20-renter-step-by-step-guide.md` | Hướng dẫn từng bước người thuê (bấm nút nào ở đâu) | Người thuê |
+| `21-vnpt-smartca-signing-guide.md` | Ký số bằng VNPT SmartCA cho người chưa biết | Người thuê, chủ nhà |
+| `22-monthly-invoices-and-deposit-refund.md` | Hóa đơn tháng, hoàn cọc, gia hạn, phụ lục | Người thuê, chủ nhà |
+| `23-landlord-step-by-step-guide.md` | Hướng dẫn từng bước chủ nhà | Chủ nhà |
 
 ## Metadata và ingest
 
