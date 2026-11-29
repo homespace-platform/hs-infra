@@ -1,6 +1,6 @@
 # HomeSpace RAG Knowledge Base
 
-> **Nguồn chính từ 29/11/2026:** `hs-ai-service/src/homespace_ai/knowledge/seed/`. Thư mục này là bản sao để đọc. AI tự nạp khi khởi động: file thiếu thì thêm, file đổi nội dung thì nạp bản mới, trừ tài liệu admin đã sửa hoặc lưu trữ trên trang quản trị.
+> **Nguồn chính từ 29/11/2026:** `hs-ai-service/src/homespace_ai/knowledge/seed/`. Thư mục này là bản sao để đọc. AI tự nạp khi khởi động: file thiếu thì thêm, file đổi nội dung thì nạp bản mới (ghi đè cả bản admin upload tay); tài liệu đã lưu trữ thì bỏ qua.
 
 Cập nhật nguồn nhận nhà 21/10/2026: tài liệu `06`, `07`, `08`, `13` mô tả cọc trước/ngày bắt đầu thuê/tháng đầu và đề nghị bắt đầu sớm. Sau khi duyệt nội dung, Admin upload/apply các file thay đổi và chờ version được kích hoạt. Sửa nguồn trên đĩa chưa thay RAG runtime; không đưa dữ liệu giao dịch cá nhân vào knowledge.
 
