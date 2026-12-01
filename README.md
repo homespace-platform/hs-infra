@@ -40,15 +40,12 @@ Từ `hs-ai-service`, lệnh tương ứng để chạy PostgreSQL AI và MongoD
 docker compose -f ..\hs-infra\docker-compose.yml up -d postgres-ai mongodb
 ```
 
-## Kiểm tra seed và tài liệu test
+## Kiểm tra tài liệu test
 
 Chạy từ thư mục `hs-infra`:
 
 ```powershell
-node scripts/build-listings-seed.mjs --check
-node --test scripts/build-listings-seed.test.mjs
-node scripts/validate-ai-listing-questions.mjs
 node scripts/validate-vietmap-poi-postman.mjs
 ```
 
-Các lệnh kiểm tra trên không chạy seed vào CSDL. Hướng dẫn seed: [postgres/seed/README.md](postgres/seed/README.md). Hướng dẫn hợp đồng cọc: [documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md](documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md).
+Seed tin đăng (3.000 tin) nằm ở `hs-machine-learning/price/data/prepared_sql/`, xem `hs-machine-learning/docs/HUONG_DAN_TRAIN.md`. Hướng dẫn hợp đồng cọc: [documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md](documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md).
