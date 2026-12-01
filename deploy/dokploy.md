@@ -535,7 +535,8 @@ Các hostname nội bộ dưới đây giả định service/container có alias
 | `KEYCLOAK_SERVER_URL` của Core | `http://keycloak:8080` trên mạng backend |
 | `JWT_ISSUER_URI` của Gateway, `KEYCLOAK_ISSUER_URL` của Notification | `https://auth.homespace.id.vn/realms/homespace-platform` |
 | `JWT_JWK_SET_URI` của Gateway | `http://keycloak:8080/realms/homespace-platform/protocol/openid-connect/certs` |
-| `CORS_ALLOWED_ORIGINS` và `NOTIFICATION_REALTIME_ORIGINS` | `https://homespace.id.vn,https://admin.homespace.id.vn` |
+| `CORS_ALLOWED_ORIGINS` | `https://homespace.id.vn,https://admin.homespace.id.vn` |
+| `NOTIFICATION_REALTIME_ORIGINS` | `https://homespace.id.vn,https://admin.homespace.id.vn,https://mobile.homespace.id.vn` (mục cuối là `EXPO_PUBLIC_REALTIME_ORIGIN` của app mobile) |
 | `PAYMENT_PROOF_UPLOAD_PUBLIC_BASE_URL` của Core | `https://api.homespace.id.vn` |
 | `PAYMENT_SEPAY_RETURN_URL` của Core | `https://homespace.id.vn/dashboard/membership/return` nếu dùng SePay |
 
