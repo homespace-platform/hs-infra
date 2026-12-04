@@ -127,7 +127,7 @@ Nội dung hợp đồng bị đổi giữa chừng. Tải lại, đọc bản m
 
 ### "PDF không vượt qua xác minh chữ ký số"
 
-Chữ ký trả về không hợp lệ hoặc không khớp CCCD của người ký. Yêu cầu chuyển sang thất bại; liên hệ hỗ trợ HomeSpace.
+Chữ ký trả về không hợp lệ hoặc không khớp CCCD của người ký. Thường gặp khi đổi điện thoại mà chưa kích hoạt chứng thư số trên thiết bị mới. Yêu cầu chuyển sang thất bại và bạn được ký lại: kích hoạt chứng thư số trên thiết bị đang dùng trước, rồi gửi yêu cầu ký mới. Nếu vẫn lỗi, liên hệ hỗ trợ HomeSpace.
 
 ### Tôi đã xác nhận trong app SmartCA nhưng HomeSpace chưa hiện "đã ký"
 
