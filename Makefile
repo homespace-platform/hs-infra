@@ -21,7 +21,7 @@ backup: need-server
 	test -n "$$remote" || { echo "Khong thay ten file backup"; exit 1; }; \
 	scp "$(SERVER):$$remote" "$(SERVER):$$remote.sha256" "$(DIR)/"; \
 	f="$(DIR)/$${remote##*/}"; \
-	test "$$(sha256sum < "$$f" | cut -d' ' -f1)" = "$$(cut -d' ' -f1 "$$f.sha256" | tr -d '\\')" || { echo "SHA256 KHONG KHOP: $$f"; exit 1; }; \
+	test "$$(sha256sum < "$$f" | cut -d' ' -f1)" = "$$(cut -d' ' -f1 "$$f.sha256")" || { echo "SHA256 KHONG KHOP: $$f"; exit 1; }; \
 	echo; echo "OK, da tai ve va khop sha256: $$f"
 
 backup-here:
