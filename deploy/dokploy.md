@@ -1,5 +1,25 @@
 # Triển khai HomeSpace trên Vercel, AWS EC2 và Dokploy
 
+## Xem nhanh: domain và port (instance mới)
+
+Tất cả: Path `/` (trừ Notification), HTTPS bật, Let's Encrypt, DNS bản ghi `A` về Elastic IP.
+
+| Domain | Compose | Service Name | Container Port | Middlewares |
+| --- | --- | --- | --- | --- |
+| `auth.homespace.id.vn` (bắt buộc) | infra | `keycloak` | `8080` | không |
+| `pgadmin.homespace.id.vn` (tùy chọn) | infra | `pgadmin` | `80` | `infra-admin-auth@file` |
+| `redis.homespace.id.vn` (tùy chọn) | infra | `redis-insight` | `5540` | `infra-admin-auth@file` |
+| `kafka.homespace.id.vn` (tùy chọn) | infra | `kafka-ui` | `9022` | `infra-admin-auth@file` |
+| `api.homespace.id.vn` | Gateway | `hs-gateway-server` | `8080` | không |
+| `notification.homespace.id.vn`, path `/socket.io` | Notification | Application Notification | `8085` | không |
+
+`dokploy.homespace.id.vn` đặt ở **Settings → Web Server**, không thêm trong Domains.
+
+- RedisInsight và Kafka UI **không có đăng nhập**: [tạo middleware BasicAuth](#domain-cho-giao-diện-quản-trị-hạ-tầng) **trước** khi thêm domain.
+- Không tạo domain cho `postgres`, `mongodb`, `redis`, `kafka`, `gotenberg`.
+- Trước lần deploy infra đầu tiên: tạo hai [File Mount](#file-mount-cho-postgresql-và-pgadmin) `01-create-databases.sql` và `servers.json`.
+- Sau khi thêm hoặc sửa domain: Deploy lại Compose đó.
+
 Hai frontend chạy trên Vercel. Backend, Keycloak và hạ tầng dữ liệu chạy trên một EC2 do Dokploy quản lý. GitHub Actions build image và đẩy lên Docker Hub. Discovery và Gateway đã được xác nhận hoạt động bằng Compose riêng. Core API tiếp tục dùng Compose riêng với network trong YAML và DNS theo tên service; các backend còn lại giữ Application, chưa chuyển đồng loạt.
 
 **Thử nghiệm Discovery + Gateway, giữ nguyên infra:** làm theo [Discovery Compose](https://github.com/homespace-platform/hs-discovery-server/blob/master/deploy/dokploy.md), sau đó [Gateway Compose](https://github.com/homespace-platform/hs-gateway-server/blob/master/deploy/dokploy.md). Mỗi repo có `compose.production.yml`, tham gia external `hs-network` do infra hiện tại tạo; Docker DNS dùng service name `hs-discovery-server`/`hs-gateway-server`, không cần khai báo alias trùng tên hoặc chỉnh Advanced → Networks. Không xóa/tạo lại Compose infra hoặc volumes; chỉ Stop Application Discovery/Gateway cũ trước khi Deploy bản Compose mới. Gỡ domain/webhook trùng để không chạy hai bản. Tài liệu yêu cầu file YAML được đưa lên Git trước khi dùng Git provider; thay đổi local chưa tự deploy lên Dokploy.
