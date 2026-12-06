@@ -40,18 +40,6 @@ Từ `hs-ai-service`, lệnh tương ứng để chạy PostgreSQL AI và MongoD
 docker compose -f ..\hs-infra\docker-compose.yml up -d postgres-ai mongodb
 ```
 
-## Sao lưu database trên server
-
-Từ máy cá nhân (Git Bash), trong thư mục repo: dump trên server qua SSH, tải về `~/hs-backups` và đối chiếu sha256.
-
-```bash
-make backup SERVER=root@<ip-server>
-```
-
-Nếu đang ở ngay trên server: `make backup-here`.
-
-Archive nằm trong `$HOME` chứa PostgreSQL chính, PostgreSQL AI và MongoDB, kèm file `.sha256`. File chỉ cho tài khoản chạy lệnh đọc/ghi; giữ riêng vì dump chứa dữ liệu cá nhân và thông tin xác thực. Nếu dump lỗi, lệnh dừng và giữ thư mục tạm để kiểm tra. Không coi đây là bản sao lưu đầy đủ các tệp S3, cấu hình môi trường hay toàn bộ server.
-
 ## Kiểm tra tài liệu test
 
 Chạy từ thư mục `hs-infra`:
