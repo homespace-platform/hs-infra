@@ -38,6 +38,9 @@ services:
     mongodb:
         image: mongo:7
         restart: unless-stopped
+        # Direct access (MongoDB Compass). Keep the AWS security group rule for 27017 limited to your own IP, never 0.0.0.0/0.
+        ports:
+            - '27017:27017'
         environment:
             MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Set MONGO_INITDB_ROOT_USERNAME}
             MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:?Set MONGO_INITDB_DATABASE}
