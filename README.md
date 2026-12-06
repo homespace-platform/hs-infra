@@ -1,51 +1,115 @@
-# HomeSpace Infra
+<div align="center">
 
-Thư mục hạ tầng: `D:\Workspace\homespace\hs-infra`. Các service khác nằm cùng cấp trong workspace.
+# HomeSpace Infrastructure
 
-## Chạy Docker
+**Docker Compose, Keycloak and deployment guides for the whole platform.**
+
+**English** · [Tiếng Việt](README.vi.md)
+
+![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2563eb?style=flat-square) ![Keycloak 26](https://img.shields.io/badge/Keycloak%2026-2563eb?style=flat-square) ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL%2016-2563eb?style=flat-square) ![Kafka](https://img.shields.io/badge/Kafka-2563eb?style=flat-square) ![MongoDB](https://img.shields.io/badge/MongoDB-2563eb?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/homespace-platform/hs-infra?style=flat-square&label=last%20commit) ![Commits](https://img.shields.io/github/commit-activity/t/homespace-platform/hs-infra?style=flat-square&label=commits) [![CI](https://img.shields.io/github/actions/workflow/status/homespace-platform/hs-infra/publish-keycloak.yml?style=flat-square&label=build)](https://github.com/homespace-platform/hs-infra/actions)
+
+</div>
+
+---
+
+## Overview
+
+Everything stateful and shared: PostgreSQL (Keycloak and Core), PostgreSQL with pgvector (AI), MongoDB, Redis, Kafka, Gotenberg and Keycloak, plus admin UIs (pgAdmin, RedisInsight, Kafka UI). `docker-compose.yml` runs the stack locally and `compose.production.yml` runs it on the EC2 server managed by Dokploy. The repository also builds the custom Keycloak image.
+
+## Key features
+
+- **Local stack** — one command starts all dependencies.
+- **Production Compose** — same 11 services with required environment variables.
+- **Custom Keycloak** — event publisher to Kafka, phone-number login and HomeSpace themes.
+- **Deployment guide** — AWS EC2, DNS, Dokploy, Vercel and verification checklist.
+- **Postman collections** and eKYC integration material.
+
+## Role in the platform
+
+| | |
+|---|---|
+| **Port / endpoint** | `PostgreSQL 5432, AI DB 5433, MongoDB 27017, Redis 6379, Kafka 9092, Keycloak 8080` |
+| **Depends on** | Docker |
+| **Used by** | Every backend service |
+| **Deployment** | Dokploy Compose (Git provider) |
+
+### Architecture
+
+```mermaid
+flowchart LR
+    web["Web<br/>Next.js"] & mobile["Mobile<br/>Expo"] & admin["Admin<br/>React + Vite"] --> gw["API Gateway<br/>:8080"]
+    gw --> core["Core API<br/>:8081"] & ai["AI Service<br/>:8084"] & chat["Chat<br/>:8082"] & news["News<br/>:8083"] & notif["Notification<br/>:8085"]
+    gw -. discovery .-> eureka["Discovery<br/>:8761"]
+    kc["Keycloak"] -. JWT .-> gw
+    core --> pg[("PostgreSQL")] & redis[("Redis")]
+    core --> chain["Smart contracts<br/>Sepolia"]
+    ai --> pgv[("pgvector")] & mongo[("MongoDB")]
+    ai -. price model .- ml["Machine learning lab"]
+    chat & news & notif --> mongo
+    core & chat & news & kc --> kafka{{"Kafka"}} --> notif
+    classDef cur fill:#2563eb,stroke:#1e3a8a,color:#fff,stroke-width:3px
+    class infra cur
+    class pg,redis,pgv,mongo,kafka,kc cur
+```
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Orchestration | Docker Compose, Dokploy, Traefik |
+| Data | PostgreSQL 16, pgvector, MongoDB 7, Redis 7, Kafka 4 |
+| Identity | Keycloak 26.5 (custom image, Java providers) |
+| Tooling | pgAdmin, RedisInsight, Kafka UI, Gotenberg |
+
+## Getting started
+
+**Prerequisites:** Docker with Compose v2.
+
+**Run locally**
 
 ```powershell
-cd D:\Workspace\homespace\hs-infra
+cp .env.example .env     # fill in values
 docker compose up -d --wait
-```
 
-`docker-compose.yml` chạy local với đủ hạ tầng, pgAdmin, RedisInsight và Kafka UI. Điền `.env` theo `.env.example` trước khi chạy. Các cổng local lắng nghe trên `127.0.0.1`, volume dùng tên cố định để tiếp tục sử dụng dữ liệu đã có. Chỉ cần một phần thì nêu tên service, ví dụ `docker compose up -d postgres mongodb`.
-
-`compose.production.yml` chạy production với cùng 11 service. Trên Dokploy, chọn `./compose.production.yml` và dán nội dung `.env.prod` vào tab **Environment**. Xem [hướng dẫn Dokploy](deploy/dokploy.md#deploy-hạ-tầng-trước).
-
-```powershell
+# production syntax check
 docker compose --env-file .env.prod -f compose.production.yml config --quiet
-docker compose --env-file .env.prod -f compose.production.yml up -d --wait
 ```
 
-Khi cập nhật cấu hình topic trên Kafka đã có dữ liệu, chạy lại bước khởi tạo sau khi broker sẵn sàng:
+**Test and build**
 
-```powershell
-docker compose run --rm --no-deps kafka-topics
-```
-
-Lệnh này tạo các topic còn thiếu bằng `--if-not-exists`, gồm `KAFKA_NEWS_TOPIC` (mặc định `homespace.news.events.v1`) và `KAFKA_NEWS_DLT_TOPIC` (mặc định `homespace.news.events.dlt.v1`), mỗi topic có 1 partition, 1 replica, không cần reset volume. Triển khai Core consumer của topic news trước khi đổi News sang `KAFKA_NEWS_TOPIC`; Core mở rộng người nhận và gửi sang topic notification hiện có. DLT riêng lưu lỗi sự kiện nguồn do Core xử lý.
-
-**Cảnh báo khi cập nhật production.** Thêm `KAFKA_CHAT_PROFILE_TOPIC=homespace.user.chat-profile.v1` trong tab Environment của cả `hs-infra`, `hs-core-api` và `hs-chat-service`. Dùng cùng một giá trị ở cả ba. Chạy lại job `kafka-topics` để tạo topic trên volume hiện có, đợi job thoát với mã `0`, rồi triển khai Core và Chat.
-
-**Backlog từ deployment News cũ:** News có thể đã gửi `NEWS_PUBLISHED` với `recipients: []` vào topic notification và đánh dấu `publicationSentAt`; đổi cấu hình không tự gửi lại các bản ghi này.
-
-1. Xác định đúng các source record cũ còn được Kafka giữ lại (hoặc bản sao lưu nguyên gốc), theo khoảng triển khai và tọa độ topic/partition/offset. Chỉ chọn `NEWS_PUBLISHED` có `recipients: []`; DLT chỉ chứa tọa độ/hash, không chứa payload để replay.
-2. Sau khi cả Core consumer và notification consumer mới sẵn sàng, operator được cấp quyền dùng Kafka UI hoặc broker producer đã được duyệt để gửi nguyên envelope sang `KAFKA_NEWS_TOPIC`, key là `data.newsId`. Giữ nguyên `eventId: news_<newsId>`, `occurredAt`, `recipients: []` và `data` (kể cả slug cũ). Script `hs-notification-service/scripts/kafka-publish.cjs` dùng validator của notification đích, nên không dùng cho source envelope có người nhận rỗng.
-3. Kiểm tra consumer lag, DLT và feed sau replay. Giữ nguyên `eventId` giúp deduplicate các người nhận đã có thông báo theo `(recipientId, sourceEventId)`; Core chọn người dùng đang active lúc replay, không tái tạo audience lịch sử. Không reset Kafka offsets hay xóa hàng loạt `publicationSentAt` của bài cũ: thao tác đó có thể gửi lại tin lịch sử hoặc dùng slug đã đổi. Nếu source record đã hết retention và không có bản sao nguyên gốc, cần đối soát thủ công; không tự dựng lại từ trạng thái bài hiện tại.
-
-Từ `hs-ai-service`, lệnh tương ứng để chạy PostgreSQL AI và MongoDB:
-
-```powershell
-docker compose -f ..\hs-infra\docker-compose.yml up -d postgres-ai mongodb
-```
-
-## Kiểm tra tài liệu test
-
-Chạy từ thư mục `hs-infra`:
-
-```powershell
+```bash
 node scripts/validate-vietmap-poi-postman.mjs
 ```
 
-Seed tin đăng (3.000 tin) nằm ở `hs-machine-learning/price/data/prepared_sql/`, xem `hs-machine-learning/docs/HUONG_DAN_TRAIN.md`. Hướng dẫn hợp đồng cọc: [documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md](documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md).
+## Configuration
+
+`.env` for local and `.env.prod` for production (see `.env.example`). On Dokploy paste the `.env.prod` content into the Compose **Environment** tab. Database and admin-UI ports are published for operators only; restrict them in the AWS security group.
+
+## Project structure
+
+| Path | Description |
+|---|---|
+| `docker-compose.yml / compose.production.yml` | Local and production stacks |
+| `keycloak/` | Event publisher, phone login, themes, realm export |
+| `postgres/, pgadmin/` | Init SQL and pgAdmin servers |
+| `deploy/dokploy.md` | Deployment guide |
+| `postman/` | API collections |
+| `integration/` | Third-party integration material |
+
+## Documentation
+
+- [Deployment on Vercel, AWS EC2 and Dokploy](deploy/dokploy.md)
+- [Kafka topic notes and operational procedures](docs/DEV_NOTES.md)
+- [Deposit agreement admin guide](documents/DEPOSIT_AGREEMENT_ADMIN_GUIDE.md)
+
+## Related repositories
+
+[`hs-core-api`](https://github.com/homespace-platform/hs-core-api) · [`hs-gateway-server`](https://github.com/homespace-platform/hs-gateway-server) · [`hs-discovery-server`](https://github.com/homespace-platform/hs-discovery-server) · [`hs-ai-service`](https://github.com/homespace-platform/hs-ai-service)
+
+---
+
+<div align="center">
+
+Part of **[HomeSpace Platform](https://github.com/homespace-platform)**
+
+</div>
