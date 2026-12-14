@@ -16,6 +16,7 @@ Tất cả: Path `/` (trừ Notification), HTTPS bật, Let's Encrypt, DNS bản
 `dokploy.homespace.id.vn` đặt ở **Settings → Web Server**, không thêm trong Domains.
 
 - RedisInsight và Kafka UI **không có đăng nhập**: [tạo middleware BasicAuth](#domain-cho-giao-diện-quản-trị-hạ-tầng) **trước** khi thêm domain.
+- `pgadmin`, `redis-insight`, `kafka-ui` có `profiles: ['tools']`: Deploy bình thường **không tạo, không pull, không chạy** ba service này nên không tốn RAM. Lần đầu cần pull và tạo sẵn: trong **Environment** của infra đổi `COMPOSE_PROFILES=` thành `COMPOSE_PROFILES=tools`, Deploy, rồi **Stop** ba container trong Dokploy và để trống lại `COMPOSE_PROFILES=`. Từ đó mỗi lần Deploy không tự bật lại; cần dùng thì bấm **Start** đúng container. Đổi cấu hình hoặc image của ba service này thì tạm đặt lại `COMPOSE_PROFILES=tools` cho một lần Deploy.
 - Không tạo domain cho `postgres`, `mongodb`, `redis`, `kafka`, `gotenberg`.
 - Trước lần deploy infra đầu tiên: tạo hai [File Mount](#file-mount-cho-postgresql-và-pgadmin) `01-create-databases.sql` và `servers.json`.
 - Sau khi thêm hoặc sửa domain: Deploy lại Compose đó.

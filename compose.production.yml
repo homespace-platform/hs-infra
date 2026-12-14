@@ -172,6 +172,7 @@ services:
 
     pgadmin:
         image: dpage/pgadmin4:8
+        profiles: ['tools']
         restart: unless-stopped
         depends_on:
             postgres:
@@ -194,6 +195,7 @@ services:
 
     redis-insight:
         image: redis/redisinsight:3.8.0
+        profiles: ['tools']
         restart: unless-stopped
         depends_on:
             redis:
@@ -205,6 +207,7 @@ services:
 
     kafka-ui:
         image: provectuslabs/kafka-ui:v0.7.2
+        profiles: ['tools']
         restart: unless-stopped
         depends_on:
             kafka-topics:
