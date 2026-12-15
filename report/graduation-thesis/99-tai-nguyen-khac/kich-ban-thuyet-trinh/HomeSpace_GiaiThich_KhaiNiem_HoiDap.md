@@ -732,7 +732,7 @@ Nói 20–40 giây mỗi câu; hội đồng muốn nghe sâu thì sẽ hỏi ti
 
 **B3.2. ⚠ Trên hình kiến trúc ghi “Core API – Modular backend”, và 5 service Java chạy chung trong hs-api-service. Vậy có thật là microservices không?** ⭐ CÂU RẤT DỄ BỊ HỎI
 > **Sự thật cần nắm (theo mã nguồn):**
-> - Repo `hs-core-api` là dự án Maven nhiều module: `hs-user-service`, `hs-listing-service`, `hs-storage-service`, `hs-payment-service`, `hs-contract-service`, `hs-common-service`.
+> - Repo `hs-core-api` là dự án Maven nhiều module: `hs-user-service`, `hs-listing-service`, `hs-storage-service`, `hs-billing-service`, `hs-contract-service`, `hs-common-service`.
 > - Module `hs-api-service` phụ thuộc tất cả các module trên, nên **chạy thành một ứng dụng Spring Boot, một Docker image, một cấu hình kết nối PostgreSQL** (`DATASOURCE_URL`).
 >
 > **Trả lời mẫu (thẳng, không né):**
