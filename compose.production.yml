@@ -172,7 +172,7 @@ services:
 
     pgadmin:
         image: dpage/pgadmin4:8
-        profiles: ['tools']
+        # profiles: ['tools']
         restart: unless-stopped
         depends_on:
             postgres:
@@ -193,31 +193,32 @@ services:
               bind:
                   create_host_path: false
 
-    redis-insight:
-        image: redis/redisinsight:3.8.0
-        profiles: ['tools']
-        restart: unless-stopped
-        depends_on:
-            redis:
-                condition: service_healthy
-        ports:
-            - '127.0.0.1:5540:5540'
-        volumes:
-            - hs-redis-insight-data:/data
+    # Temporarily disabled to save RAM. Keep the RedisInsight volume for reuse.
+    # redis-insight:
+    #     image: redis/redisinsight:3.8.0
+    #     profiles: ['tools']
+    #     restart: unless-stopped
+    #     depends_on:
+    #         redis:
+    #             condition: service_healthy
+    #     ports:
+    #         - '127.0.0.1:5540:5540'
+    #     volumes:
+    #         - hs-redis-insight-data:/data
 
-    kafka-ui:
-        image: provectuslabs/kafka-ui:v0.7.2
-        profiles: ['tools']
-        restart: unless-stopped
-        depends_on:
-            kafka-topics:
-                condition: service_completed_successfully
-        ports:
-            - '127.0.0.1:9022:9022'
-        environment:
-            SERVER_PORT: 9022
-            KAFKA_CLUSTERS_0_NAME: HomeSpace
-            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${KAFKA_BOOTSTRAP_SERVER:?Set KAFKA_BOOTSTRAP_SERVER}
+    # kafka-ui:
+    #     image: provectuslabs/kafka-ui:v0.7.2
+    #     profiles: ['tools']
+    #     restart: unless-stopped
+    #     depends_on:
+    #         kafka-topics:
+    #             condition: service_completed_successfully
+    #     ports:
+    #         - '127.0.0.1:9022:9022'
+    #     environment:
+    #         SERVER_PORT: 9022
+    #         KAFKA_CLUSTERS_0_NAME: HomeSpace
+    #         KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${KAFKA_BOOTSTRAP_SERVER:?Set KAFKA_BOOTSTRAP_SERVER}
 
 
 volumes:

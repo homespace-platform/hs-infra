@@ -19,7 +19,7 @@ Everything stateful and shared: PostgreSQL (Keycloak and Core), PostgreSQL with 
 ## Key features
 
 - **Local stack** — one command starts all dependencies.
-- **Production Compose** — same 11 services with required environment variables.
+- **Production Compose** — 9 services including pgAdmin. RedisInsight and Kafka UI are temporarily disabled.
 - **Custom Keycloak** — event publisher to Kafka, phone-number login and HomeSpace themes.
 - **Deployment guide** — AWS EC2, DNS, Dokploy, Vercel and verification checklist.
 - **Postman collections** and eKYC integration material.

@@ -19,7 +19,7 @@ Toàn bộ thành phần dùng chung và có trạng thái: PostgreSQL (Keycloak
 ## Tính năng chính
 
 - **Stack local** — một lệnh chạy toàn bộ dependency.
-- **Compose production** — cùng 11 service, biến môi trường bắt buộc.
+- **Compose production** — 9 service gồm cả pgAdmin. RedisInsight và Kafka UI tạm tắt.
 - **Keycloak tùy biến** — gửi event sang Kafka, đăng nhập bằng số điện thoại và theme HomeSpace.
 - **Hướng dẫn triển khai** — AWS EC2, DNS, Dokploy, Vercel và checklist kiểm tra.
 - **Postman collection** và tài liệu tích hợp eKYC.
