@@ -534,6 +534,12 @@ Kiểm tra từ **Open Terminal** của backend bằng công cụ sẵn có tron
 
 [Docker: mạng mặc định Compose](https://docs.docker.com/reference/compose-file/networks/) · [Docker: overlay attachable](https://docs.docker.com/engine/network/drivers/overlay/)
 
+### Database của Payment
+
+Khi volume PostgreSQL trống, [script khởi tạo](../postgres/init/01-create-databases.sql) tạo `homespace_core` và `homespace_payment`. Giữ `POSTGRES_DB=keycloak`. Nếu dùng File Mount thủ công, cập nhật nội dung SQL trong Dokploy.
+
+Với volume đã dùng, kiểm tra trong pgAdmin. Nếu thiếu `homespace_payment`, tạo database này với owner là tài khoản `POSTGRES_USER`. Giữ nguyên volume. Nếu Payment từng ghi dữ liệu vào `homespace_core`, cần chuyển dữ liệu của `membership_eth_wallet_challenges` và `provider_membership_settlements` trước khi đổi kết nối. `JPA_DDL_AUTO=update` chỉ tạo hoặc cập nhật bảng.
+
 ### Cấu hình kết nối chính
 
 Các hostname nội bộ dưới đây giả định service/container có alias tương ứng trên cùng mạng overlay `hs-network`. Cấu hình những biến này trong từng service sử dụng chúng.
@@ -541,6 +547,7 @@ Các hostname nội bộ dưới đây giả định service/container có alias
 | Biến hoặc kết nối | Giá trị production |
 | --- | --- |
 | `DATASOURCE_URL` của Core | `jdbc:postgresql://postgres:5432/homespace_core` |
+| `DATASOURCE_URL` của Payment | `jdbc:postgresql://postgres:5432/homespace_payment` |
 | `AI_DATABASE_URL` | PostgreSQL/pgvector qua `postgres-ai:5432`, với driver `postgresql+asyncpg` và credential của AI |
 | `EUREKA_CLIENT_SERVICE_URL` | `http://hs-discovery-server:8761/eureka/` |
 | `EUREKA_INSTANCE_HOSTNAME` | Dùng giá trị theo hướng dẫn từng service; Chat/Notification hiện dùng `localhost` làm tín hiệu để code tự chọn IP container. DNS alias ở Dokploy là cấu hình riêng, không tự đổi biến này. |
@@ -761,7 +768,7 @@ Nếu dùng EC2 **8 GiB**, chạy kiểm tra khi khởi động đủ stack, t�
 
 ### Backup, khôi phục và chốt go-live
 
-1. Trong Dokploy cấu hình **S3 Destinations** hoặc một đích lưu trữ ngoài EC2 và kiểm tra ghi được. Dùng backup nhất quán của PostgreSQL cho `keycloak`, `homespace_core`, `homespace_ai` và backup MongoDB cho các database dịch vụ. Giữ named volumes khi cập nhật Compose. Dùng snapshot EBS hoặc backup volume phù hợp cho các dữ liệu còn lại theo cách vận hành.
+1. Trong Dokploy cấu hình **S3 Destinations** hoặc một đích lưu trữ ngoài EC2 và kiểm tra ghi được. Dùng backup nhất quán của PostgreSQL cho `keycloak`, `homespace_core`, `homespace_payment`, `homespace_ai` và backup MongoDB cho các database dịch vụ. Giữ named volumes khi cập nhật Compose. Dùng snapshot EBS hoặc backup volume phù hợp cho các dữ liệu còn lại theo cách vận hành.
 2. Chạy một bản backup thủ công và xác nhận có tệp bên S3. Thử restore ra môi trường riêng, kiểm tra đọc được dữ liệu. Sau đó đặt lịch backup và dung lượng lưu giữ phù hợp. Kiểm tra cả tài liệu hợp đồng lưu trên S3 và vòng đời lưu trữ của bucket.
 3. Ghi lại commit release `hs-infra`, tag image, hai deployment Vercel và thời điểm backup đã kiểm tra. Chỉ mở truy cập chính thức sau khi các mục kiểm thử bắt buộc ở trên đạt.
 
