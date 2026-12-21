@@ -1,3 +1,0 @@
-Source code: https://github.com/orgs/homespace-platform/repositories
-
-Production: https://homespace.id.vn
