@@ -234,33 +234,33 @@ services:
                   create_host_path: false
         networks: [hs-network]
 
-    redis-insight:
-        image: redis/redisinsight:3.8.0
-        container_name: hs-redis-insight
-        restart: unless-stopped
-        depends_on:
-            redis:
-                condition: service_healthy
-        ports:
-            - '127.0.0.1:5540:5540'
-        volumes:
-            - hs-redis-insight-data:/data
-        networks: [hs-network]
+    # redis-insight:
+    #     image: redis/redisinsight:3.8.0
+    #     container_name: hs-redis-insight
+    #     restart: unless-stopped
+    #     depends_on:
+    #         redis:
+    #             condition: service_healthy
+    #     ports:
+    #         - '127.0.0.1:5540:5540'
+    #     volumes:
+    #         - hs-redis-insight-data:/data
+    #     networks: [hs-network]
 
-    kafka-ui:
-        image: provectuslabs/kafka-ui:v0.7.2
-        container_name: hs-kafka-ui
-        restart: unless-stopped
-        depends_on:
-            kafka-topics:
-                condition: service_completed_successfully
-        ports:
-            - '127.0.0.1:9022:9022'
-        environment:
-            SERVER_PORT: 9022
-            KAFKA_CLUSTERS_0_NAME: HomeSpace
-            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${KAFKA_BOOTSTRAP_SERVER:?Set KAFKA_BOOTSTRAP_SERVER}
-        networks: [hs-network]
+    # kafka-ui:
+    #     image: provectuslabs/kafka-ui:v0.7.2
+    #     container_name: hs-kafka-ui
+    #     restart: unless-stopped
+    #     depends_on:
+    #         kafka-topics:
+    #             condition: service_completed_successfully
+    #     ports:
+    #         - '127.0.0.1:9022:9022'
+    #     environment:
+    #         SERVER_PORT: 9022
+    #         KAFKA_CLUSTERS_0_NAME: HomeSpace
+    #         KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${KAFKA_BOOTSTRAP_SERVER:?Set KAFKA_BOOTSTRAP_SERVER}
+    #     networks: [hs-network]
 
 volumes:
     hs-postgres-data:
